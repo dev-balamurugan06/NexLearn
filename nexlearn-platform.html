@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexLearn — Future of Online Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03050A;
+  --bg2: #060810;
+  --surface: #0C1018;
+  --surface2: #111822;
+  --surface3: #1a2232;
+  --a1: #C8F53E;   /* lime */
+  --a2: #FF4D6D;   /* coral */
+  --a3: #4DFFDB;   /* cyan */
+  --a4: #FFB347;   /* amber */
+  --a5: #A78BFA;   /* violet */
+  --text: #EDF2FF;
+  --muted: #6B7E99;
+  --muted2: #3D4F66;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--a1);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  transition: transform 0.15s ease;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(200,245,62,0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  transition: all 0.12s ease;
+}
+
+/* ─── CANVAS BG ─── */
+#canvas-bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+}
+
+/* ─── GRAIN ─── */
+.grain {
+  position: fixed;
+  inset: -200%;
+  width: 400%; height: 400%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  animation: grain 8s steps(10) infinite;
+  pointer-events: none;
+  z-index: 99997;
+}
+@keyframes grain {
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(-2%,-2%)}
+  20%{transform:translate(2%,2%)}
+  30%{transform:translate(-3%,1%)}
+  40%{transform:translate(1%,-3%)}
+  50%{transform:translate(-1%,3%)}
+  60%{transform:translate(3%,-1%)}
+  70%{transform:translate(-2%,2%)}
+  80%{transform:translate(2%,-2%)}
+  90%{transform:translate(-1%,1%)}
+}
+
+/* ─── NAVBAR ─── */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.2rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.4s ease;
+}
+.navbar.scrolled {
+  background: rgba(3,5,10,0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 3rem;
+}
+
+.logo-wrap { display:flex; align-items:center; gap:0.6rem; text-decoration:none; }
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--a1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #000;
+  font-weight: 900;
+}
+.logo-text {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.logo-text em { font-style:normal; color: var(--a1); }
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem;
+}
+.nav-center a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.87rem;
+  font-weight: 500;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  transition: all 0.2s;
+}
+.nav-center a:hover, .nav-center a.active {
+  background: var(--a1);
+  color: #000;
+}
+
+.nav-right { display:flex; align-items:center; gap:1rem; }
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.nav-search:hover { border-color: var(--border2); }
+.nav-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-family: 'Outfit', sans-serif;
+  width: 140px;
+}
+.nav-search input::placeholder { color: var(--muted); }
+
+.btn-nav {
+  background: var(--a1);
+  color: #000;
+  border: none;
+  padding: 0.55rem 1.3rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+  letter-spacing: 0.01em;
+}
+.btn-nav:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,245,62,0.3); }
+
+/* ─── SECTION WRAPPER ─── */
+section { position: relative; z-index: 1; }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 8rem 3rem 4rem;
+  gap: 4rem;
+  overflow: hidden;
+}
+
+.hero-left { position: relative; }
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  background: rgba(200,245,62,0.08);
+  border: 1px solid rgba(200,245,62,0.2);
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--a1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: fadeSlideUp 0.7s ease both;
+}
+.chip-dot {
+  width: 6px; height: 6px;
+  background: var(--a1);
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-h1 {
+  font-size: clamp(3.2rem, 5.5vw, 5.8rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -3px;
+  margin-bottom: 1.5rem;
+  animation: fadeSlideUp 0.7s 0.1s ease both;
+}
+.hero-h1 .line2 {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  background: linear-gradient(90deg, var(--a3), var(--a5), var(--a2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite, fadeSlideUp 0.7s 0.1s ease both;
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+
+.hero-p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+  animation: fadeSlideUp 0.7s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 3rem;
+  animation: fadeSlideUp 0.7s 0.3s ease both;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--a1);
+  color: #000;
+  padding: 0.9rem 2rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.25s;
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(200,245,62,0.4); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  padding: 0.9rem 1.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  text-decoration: none;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.25s;
+}
+.btn-ghost:hover { border-color: var(--a3); color: var(--a3); }
+
+.play-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.play-btn:hover { color: var(--text); }
+.play-circle {
+  width: 44px; height: 44px;
+  border: 1.5px solid var(--border2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+.play-btn:hover .play-circle { border-color: var(--a2); background: rgba(255,77,109,0.1); }
+
+.hero-trust {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: fadeSlideUp 0.7s 0.4s ease both;
+}
+.avatars { display: flex; }
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  margin-right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #000;
+}
+.av1{background:#C8F53E;} .av2{background:#4DFFDB;} .av3{background:#A78BFA;} .av4{background:#FF4D6D;} .av5{background:#FFB347;}
+.trust-text { font-size: 0.83rem; color: var(--muted); }
+.trust-text strong { color: var(--text); }
+
+/* HERO RIGHT */
+.hero-right {
+  position: relative;
+  animation: fadeSlideUp 0.8s 0.3s ease both;
+}
+
+.hero-dashboard {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-dashboard::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(200,245,62,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.dash-header h4 { font-size: 0.9rem; font-weight: 600; }
+.dash-header span { font-size: 0.75rem; color: var(--muted); }
+
+.progress-cards { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.prog-card {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.prog-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.pi1{background:rgba(200,245,62,0.12);} .pi2{background:rgba(77,255,219,0.12);} .pi3{background:rgba(167,139,250,0.12);}
+
+.prog-info { flex: 1; }
+.prog-info h5 { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; }
+.prog-bar-wrap { background: var(--surface3); border-radius: 999px; height: 5px; overflow: hidden; }
+.prog-bar { height: 100%; border-radius: 999px; transition: width 1.5s ease; }
+.pb1{background:var(--a1);width:78%;} .pb2{background:var(--a3);width:54%;} .pb3{background:var(--a5);width:91%;}
+
+.prog-pct { font-size: 0.75rem; color: var(--muted); margin-left: auto; flex-shrink: 0; font-family:'Space Mono',monospace; }
+
+.dash-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; }
+.dash-stat {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 0.9rem;
+  text-align: center;
+}
+.dash-stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--a1);
+  display: block;
+}
+.dash-stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; display: block; }
+
+/* Floating cards */
+.float-card {
+  position: absolute;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: float 3s ease-in-out infinite;
+}
+.fc1 { top: -24px; right: 20px; animation-delay: 0s; }
+.fc2 { bottom: -20px; left: -24px; animation-delay: 1.2s; }
+.fc-icon { font-size: 1.1rem; }
+.fc-sub { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}
+}
+
+/* ─── MARQUEE ─── */
+.marquee-section {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  background: var(--bg2);
+}
+.marquee-track {
+  display: flex;
+  gap: 2.5rem;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.marquee-dot { width:5px;height:5px;border-radius:50%;background:var(--a1); }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─── STATS ─── */
+.stats-section {
+  padding: 5rem 3rem;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 2rem;
+  position: relative;
+  z-index: 1;
+}
+.stat-box {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  background: var(--surface);
+}
+.stat-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,245,62,0.04) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.stat-box:hover { border-color: var(--border2); transform: translateY(-4px); }
+.stat-box:hover::before { opacity: 1; }
+.stat-number {
+  font-family: 'Space Mono', monospace;
+  font-size: 3rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--a1), var(--a3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+.stat-label { color: var(--muted); font-size: 0.88rem; }
+.stat-badge {
+  display: inline-block;
+  background: rgba(200,245,62,0.1);
+  color: var(--a1);
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  margin-top: 0.5rem;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ─── EVENTS ─── */
+#events { padding: 6rem 3rem; background: var(--bg2); }
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--a1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+}
+.section-eyebrow::before { content:'//'; opacity:0.5; }
+.section-title {
+  font-size: clamp(2rem,3.5vw,3rem);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+}
+
+/* Event filter tabs */
+.event-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 0.5rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+  letter-spacing: 0.01em;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--a1);
+  color: #000;
+  border-color: var(--a1);
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1.25rem;
+}
+
+.event-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: all 0.35s ease;
+  cursor: pointer;
+  position: relative;
+}
+.event-card:hover {
+  border-color: rgba(200,245,62,0.2);
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+}
+
+.event-thumb {
+  height: 140px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.et1{background:linear-gradient(135deg,#0a1f0a,#1a3a1a);}
+.et2{background:linear-gradient(135deg,#1a0a1f,#350a35);}
+.et3{background:linear-gradient(135deg,#0a0a1f,#0a1f35);}
+.et4{background:linear-gradient(135deg,#1f0a0a,#351a0a);}
+.et5{background:linear-gradient(135deg,#1a1a0a,#2a2a0a);}
+.et6{background:linear-gradient(135deg,#0a1a1f,#0a2a35);}
+
+.event-thumb-icon { font-size: 3rem; opacity: 0.8; }
+.event-thumb-glow {
+  position: absolute;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.5;
+}
+.event-live-badge {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: var(--a2);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.live-dot { width:5px;height:5px;border-radius:50%;background:#fff;animation:blink 0.8s infinite; }
+.event-free-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: var(--a1);
+  color: #000;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.event-body { padding: 1.25rem; }
+.event-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+.et-webdev{background:rgba(200,245,62,0.12);color:var(--a1);}
+.et-design{background:rgba(167,139,250,0.12);color:var(--a5);}
+.et-data{background:rgba(77,255,219,0.12);color:var(--a3);}
+.et-ai{background:rgba(255,179,71,0.12);color:var(--a4);}
+.et-devops{background:rgba(255,77,109,0.12);color:var(--a2);}
+
+.event-body h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s;
+}
+.event-card:hover .event-body h3 { color: var(--a1); }
+
+.event-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 1rem;
+}
+.event-meta-row span { display:flex; align-items:center; gap:0.4rem; }
+
+.event-footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.e-price {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--a1);
+}
+.e-price.free { color: #4ADE80; }
+.e-seats {
+  font-size: 0.73rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.seat-bar {
+  width: 50px; height: 4px;
+  background: var(--surface3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.seat-fill { height: 100%; border-radius: 999px; background: var(--a2); }
+.reg-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.reg-btn:hover { background: var(--a1); color: #000; border-color: var(--a1); }
+
+/* ─── REGISTER ─── */
+#register { padding: 6rem 3rem; background: var(--bg); }
+
+.reg-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 5rem;
+  align-items: start;
+  margin-top: 3rem;
+}
+
+.reg-left h3 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+.reg-left p { color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; }
+
+.perks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.5rem; }
+.perk-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem;
+  transition: all 0.25s;
+}
+.perk-item:hover { border-color: var(--border2); transform: translateY(-2px); }
+.perk-item-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+.perk-item h5 { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.25rem; }
+.perk-item p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+.testimonial-mini {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--a1);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+}
+.test-quote { font-size: 0.88rem; color: var(--muted); line-height: 1.65; margin-bottom: 0.9rem; font-style: italic; }
+.test-author { display:flex; align-items:center; gap:0.6rem; }
+.test-av {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--a1);
+  color: #000;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.test-name { font-size: 0.82rem; font-weight: 600; }
+.test-role { font-size: 0.73rem; color: var(--muted); }
+
+/* FORM */
+.reg-form-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+}
+.reg-form-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--a1), var(--a3), var(--a5), var(--a2));
+}
+
+.form-header {
+  padding: 1.8rem 2rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+.form-header h4 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.25rem; }
+.form-header p { font-size: 0.82rem; color: var(--muted); }
+
+/* Step indicator */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border2);
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.step.active .step-num { background: var(--a1); border-color: var(--a1); color: #000; }
+.step.done .step-num { background: rgba(200,245,62,0.2); border-color: var(--a1); color: var(--a1); }
+.step-label { font-size: 0.72rem; color: var(--muted); margin-left: 0.5rem; white-space: nowrap; }
+.step.active .step-label { color: var(--text); }
+.step-line { flex: 1; height: 1px; background: var(--border); margin: 0 0.5rem; }
+.step-line.done { background: rgba(200,245,62,0.4); }
+
+/* Form fields */
+.form-body { padding: 1.8rem 2rem; }
+.form-step { display: none; }
+.form-step.active { display: block; }
+
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.f-group { margin-bottom: 1rem; }
+
+.f-group label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+  letter-spacing: 0.02em;
+}
+.f-req { color: var(--a2); }
+
+.f-group input,
+.f-group select,
+.f-group textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-family: 'Outfit', sans-serif;
+  outline: none;
+  transition: all 0.25s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.f-group input:focus,
+.f-group select:focus,
+.f-group textarea:focus {
+  border-color: var(--a1);
+  background: rgba(200,245,62,0.04);
+  box-shadow: 0 0 0 3px rgba(200,245,62,0.07);
+}
+.f-group input.error { border-color: var(--a2); }
+.f-group select option { background: var(--surface2); }
+.f-group textarea { resize: vertical; min-height: 90px; }
+
+.f-hint { font-size: 0.72rem; color: var(--muted); margin-top: 0.35rem; }
+.f-error { font-size: 0.72rem; color: var(--a2); margin-top: 0.35rem; display: none; }
+
+/* Plan selector */
+.plan-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; margin-bottom: 1rem; }
+.plan-option {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  position: relative;
+}
+.plan-option:hover { border-color: var(--border2); }
+.plan-option.selected { border-color: var(--a1); background: rgba(200,245,62,0.06); }
+.plan-option input[type=radio] { display: none; }
+.plan-badge {
+  position: absolute;
+  top: -8px; left: 50%; transform: translateX(-50%);
+  background: var(--a2);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.plan-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.plan-name { font-size: 0.82rem; font-weight: 700; margin-bottom: 0.25rem; }
+.plan-price { font-family:'Space Mono',monospace; font-size: 1.1rem; font-weight: 700; color: var(--a1); }
+.plan-desc { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+
+.form-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 2rem;
+  border-top: 1px solid var(--border);
+}
+.btn-step {
+  padding: 0.7rem 1.5rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+  border: none;
+}
+.btn-step-next { background: var(--a1); color: #000; }
+.btn-step-next:hover { box-shadow: 0 6px 20px rgba(200,245,62,0.35); transform: translateY(-1px); }
+.btn-step-back { background: var(--surface2); color: var(--muted); }
+.btn-step-back:hover { color: var(--text); }
+.btn-step-submit { background: linear-gradient(90deg, var(--a1), var(--a3)); color: #000; }
+.btn-step-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(77,255,219,0.3); }
+
+.progress-line {
+  height: 2px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--a1), var(--a3));
+  transition: width 0.4s ease;
+}
+
+/* ─── GALLERY ─── */
+#gallery { padding: 6rem 3rem; background: var(--bg2); }
+
+.gallery-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.gallery-masonry {
+  columns: 4;
+  column-gap: 1rem;
+}
+.gallery-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+.gallery-masonry-item:hover { transform: scale(1.02); z-index: 10; }
+.gallery-masonry-item:hover .gal-overlay { opacity: 1; }
+
+.gal-visual {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.gal-visual-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+}
+.gal-emoji { font-size: 2.5rem; }
+.gal-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gal-sublabel { font-size: 0.7rem; color: var(--muted2); }
+
+.gv-a{background:linear-gradient(160deg,#0a1f12,#152a1a);}
+.gv-b{background:linear-gradient(160deg,#1a0a20,#280a30);}
+.gv-c{background:linear-gradient(160deg,#0a101f,#0a1a30);}
+.gv-d{background:linear-gradient(160deg,#1f120a,#301c0a);}
+.gv-e{background:linear-gradient(160deg,#1a1a0a,#282812);}
+.gv-f{background:linear-gradient(160deg,#0a1a20,#122530);}
+.gv-g{background:linear-gradient(160deg,#200a0a,#300a14);}
+.gv-h{background:linear-gradient(160deg,#0a200a,#153015);}
+
+.gal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(200,245,62,0.08);
+  border: 2px solid rgba(200,245,62,0.3);
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gal-overlay-btn {
+  width: 46px; height: 46px;
+  background: var(--a1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(20px);
+}
+.lightbox.open { display: flex; }
+.lightbox-inner {
+  max-width: 600px;
+  width: 90%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.lightbox-body {
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+}
+.lightbox-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+.lightbox-footer h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
+.lightbox-footer p { font-size: 0.85rem; color: var(--muted); }
+.lightbox-close {
+  position: absolute;
+  top: 1.5rem; right: 1.5rem;
+  width: 40px; height: 40px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.lightbox-close:hover { color: var(--text); border-color: var(--border2); }
+
+/* ─── CONTACT ─── */
+#contact { padding: 6rem 3rem; background: var(--bg); }
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 4rem;
+  margin-top: 3rem;
+}
+
+.contact-form-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 22px;
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.contact-form-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: -60px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(77,255,219,0.1), transparent);
+  pointer-events: none;
+}
+.contact-form-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; letter-spacing: -0.5px; }
+.contact-form-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+
+.contact-right {}
+.contact-info-cards { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+.cinfo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.3rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.25s;
+  cursor: default;
+}
+.cinfo-card:hover { border-color: var(--border2); transform: translateX(5px); }
+.cinfo-icon-wrap {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.cii1{background:rgba(200,245,62,0.12);}
+.cii2{background:rgba(77,255,219,0.12);}
+.cii3{background:rgba(167,139,250,0.12);}
+.cii4{background:rgba(255,179,71,0.12);}
+.cinfo-text h5 { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.2rem; }
+.cinfo-text p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+.faq-section {}
+.faq-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.faq-item:hover { border-color: var(--border2); }
+.faq-q {
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 0.87rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.faq-q:hover { color: var(--a1); }
+.faq-arrow { transition: transform 0.3s; font-size: 0.8rem; color: var(--muted); }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+.faq-a {
+  padding: 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.65;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+}
+.faq-item.open .faq-a { max-height: 200px; padding: 0 1.2rem 1rem; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 4rem 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.footer-brand-p {
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.7;
+  margin: 1rem 0 1.5rem;
+}
+.footer-newsletter { display: flex; gap: 0.5rem; }
+.footer-newsletter input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  color: var(--text);
+  font-size: 0.83rem;
+  font-family: 'Outfit', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.footer-newsletter input:focus { border-color: var(--a1); }
+.footer-newsletter button {
+  background: var(--a1);
+  border: none;
+  color: #000;
+  padding: 0.65rem 1.1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.83rem;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s;
+}
+.footer-newsletter button:hover { box-shadow: 0 4px 15px rgba(200,245,62,0.3); }
+.footer-col-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.87rem;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.footer-links a:hover { color: var(--a1); }
+.footer-links a::before { content: '→'; opacity: 0; margin-right: -0.8rem; transition: all 0.2s; }
+.footer-links a:hover::before { opacity: 1; margin-right: 0; }
+
+.footer-bottom {
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-bottom-left { color: var(--muted); font-size: 0.82rem; }
+.social-row { display: flex; gap: 0.6rem; }
+.soc-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.soc-btn:hover { border-color: var(--a1); color: var(--a1); background: rgba(200,245,62,0.06); }
+
+/* ─── TOAST ─── */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.toast-item {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 1rem 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 280px;
+  max-width: 350px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  animation: slideInRight 0.4s ease;
+  cursor: pointer;
+}
+@keyframes slideInRight {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast-out { animation: slideOutRight 0.35s ease forwards; }
+@keyframes slideOutRight {
+  to { transform: translateX(120%); opacity: 0; }
+}
+.t-icon { font-size: 1.3rem; flex-shrink: 0; }
+.t-body strong { display:block; font-size:0.87rem; margin-bottom:0.1rem; }
+.t-body span { font-size:0.78rem; color:var(--muted); }
+.t-close { margin-left:auto; color:var(--muted); font-size:1rem; flex-shrink:0; }
+
+/* ─── SCROLL REVEAL ─── */
+.reveal { opacity:0; transform:translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal.in { opacity:1; transform:translateY(0); }
+.reveal-d1 { transition-delay: 0.1s; }
+.reveal-d2 { transition-delay: 0.2s; }
+.reveal-d3 { transition-delay: 0.3s; }
+
+/* ─── KEYFRAMES ─── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SCROLL TO TOP ─── */
+.stt {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  width: 42px; height: 42px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 999;
+  transition: all 0.3s;
+  opacity: 0;
+  transform: translateY(10px);
+  color: var(--muted);
+  font-size: 1rem;
+}
+.stt.show { opacity: 1; transform: translateY(0); }
+.stt:hover { background: var(--a1); color: #000; border-color: var(--a1); }
+
+/* ─── MOBILE ─── */
+@media (max-width: 1024px) {
+  #hero { grid-template-columns: 1fr; padding: 7rem 2rem 3rem; }
+  .hero-right { display: none; }
+  .stats-section { grid-template-columns: repeat(2,1fr); padding: 4rem 2rem; }
+  .events-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 768px) {
+  .navbar { padding: 1rem 1.5rem; }
+  .nav-center, .nav-search { display: none; }
+  #events, #register, #gallery, #contact { padding: 4rem 1.5rem; }
+  .events-grid { grid-template-columns: 1fr; }
+  .reg-layout, .contact-layout { grid-template-columns: 1fr; }
+  .gallery-masonry { columns: 2; }
+  .perks-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .stats-section { grid-template-columns: 1fr 1fr; }
+  footer { padding: 3rem 1.5rem 2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="grain"></div>
+
+<!-- CANVAS -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a class="logo-wrap" href="#hero">
+    <div class="logo-icon">N</div>
+    <span class="logo-text">Nex<em>Learn</em></span>
+  </a>
+  <div class="nav-center">
+    <a href="#hero" class="active">Home</a>
+    <a href="#events">Events</a>
+    <a href="#register">Register</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Search courses..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <button class="btn-nav" onclick="scrollTo('#register')">Join Free →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-chip">
+      <span class="chip-dot"></span>
+      Now enrolling — Batch 2025
+    </div>
+    <h1 class="hero-h1">
+      Master Skills.<br>
+      <span class="line2">Shape Futures.</span>
+    </h1>
+    <p class="hero-p">The most advanced online learning platform for builders, designers & creators. Live events, expert mentors, and a thriving community — all under one roof.</p>
+    <div class="hero-actions">
+      <a href="#events" class="btn-primary">Explore Events <span>→</span></a>
+      <div class="play-btn" onclick="showToast('🎬','Demo Video','Playing intro video...')">
+        <div class="play-circle">▶</div>
+        <span>Watch 2-min intro</span>
+      </div>
+    </div>
+    <div class="hero-trust">
+      <div class="avatars">
+        <div class="avatar av1">A</div>
+        <div class="avatar av2">R</div>
+        <div class="avatar av3">P</div>
+        <div class="avatar av4">S</div>
+        <div class="avatar av5">K</div>
+      </div>
+      <div class="trust-text">
+        Joined by <strong>14,000+</strong> learners this month
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="float-card fc1">
+      <span class="fc-icon">🏆</span>
+      <div>
+        <div>Certificate Earned!</div>
+        <div class="fc-sub">Arun K. · React Mastery</div>
+      </div>
+    </div>
+    <div class="hero-dashboard">
+      <div class="dash-header">
+        <h4>Your Learning Dashboard</h4>
+        <span>March 2025</span>
+      </div>
+      <div class="progress-cards">
+        <div class="prog-card">
+          <div class="prog-icon pi1">⚛️</div>
+          <div class="prog-info">
+            <h5>React Masterclass</h5>
+            <div class="prog-bar-wrap"><div class="prog-bar pb1"></div></div>
+          </div>
+          <span class="prog-pct">78%</span>
+        </div>
+        <div class="prog-card">
+          <div class="prog-icon pi2">🎨</div>
+          <div class="prog-info">
+            <h5>UI/UX Design Pro</h5>
+            <div class="prog-bar-wrap"><div class="prog-bar pb2"></div></div>
+          </div>
+          <span class="prog-pct">54%</span>
+        </div>
+        <div class="prog-card">
+          <div class="prog-icon pi3">🤖</div>
+          <div class="prog-info">
+            <h5>AI Fundamentals</h5>
+            <div class="prog-bar-wrap"><div class="prog-bar pb3"></div></div>
+          </div>
+          <span class="prog-pct">91%</span>
+        </div>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <span class="dash-stat-num" data-target="47">0</span>
+          <span class="dash-stat-label">Hours Learned</span>
+        </div>
+        <div class="dash-stat">
+          <span class="dash-stat-num" data-target="12">0</span>
+          <span class="dash-stat-label">Lessons Done</span>
+        </div>
+        <div class="dash-stat">
+          <span class="dash-stat-num" data-target="3">0</span>
+          <span class="dash-stat-label">Certificates</span>
+        </div>
+      </div>
+    </div>
+    <div class="float-card fc2">
+      <span class="fc-icon">🔴</span>
+      <div>
+        <div>Live Now</div>
+        <div class="fc-sub">Node.js Workshop · 248 watching</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item"><span class="marquee-dot"></span> Full Stack Development</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> UI/UX Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Machine Learning</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Cloud Computing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Data Science</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Blockchain</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Motion Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> DevOps & CI/CD</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Cybersecurity</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Product Management</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Full Stack Development</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> UI/UX Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Machine Learning</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Cloud Computing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Data Science</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Blockchain</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Motion Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> DevOps & CI/CD</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Cybersecurity</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Product Management</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stat-box reveal">
+    <div class="stat-number" data-target="14000">0</div>
+    <div class="stat-label">Active Learners</div>
+    <div class="stat-badge">↑ 32% this month</div>
+  </div>
+  <div class="stat-box reveal reveal-d1">
+    <div class="stat-number" data-target="340">0</div>
+    <div class="stat-label">Live Events Hosted</div>
+    <div class="stat-badge">+ 28 upcoming</div>
+  </div>
+  <div class="stat-box reveal reveal-d2">
+    <div class="stat-number" data-target="98">0</div>
+    <div class="stat-label">% Satisfaction Rate</div>
+    <div class="stat-badge">Industry-best NPS</div>
+  </div>
+  <div class="stat-box reveal reveal-d3">
+    <div class="stat-number" data-target="120">0</div>
+    <div class="stat-label">Expert Instructors</div>
+    <div class="stat-badge">From FAANG & startups</div>
+  </div>
+</div>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Upcoming Events</div>
+      <h2 class="section-title">Level Up With Live Sessions</h2>
+    </div>
+    <a href="#register" class="btn-ghost">View Full Calendar →</a>
+  </div>
+
+  <div class="event-tabs reveal">
+    <button class="tab-btn active" onclick="filterEvents(this,'all')">All</button>
+    <button class="tab-btn" onclick="filterEvents(this,'webdev')">Web Dev</button>
+    <button class="tab-btn" onclick="filterEvents(this,'design')">Design</button>
+    <button class="tab-btn" onclick="filterEvents(this,'ai')">AI & ML</button>
+    <button class="tab-btn" onclick="filterEvents(this,'data')">Data</button>
+    <button class="tab-btn" onclick="filterEvents(this,'devops')">DevOps</button>
+  </div>
+
+  <div class="events-grid" id="eventsGrid">
+    <!-- Event 1 -->
+    <div class="event-card reveal" data-cat="webdev">
+      <div class="event-thumb et1">
+        <div class="event-thumb-glow" style="background:var(--a1);"></div>
+        <div class="event-thumb-icon">⚛️</div>
+        <div class="event-live-badge"><span class="live-dot"></span> LIVE SOON</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-webdev">Web Dev</span>
+        <h3>React 19 & Next.js 15 — Complete Bootcamp 2025</h3>
+        <div class="event-meta-row">
+          <span>📅 March 15, 2025 · 10:00 AM IST</span>
+          <span>🎙 Arjun Nair · Ex-Engineer, Google</span>
+          <span>⏱ 6-hour intensive session</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price">₹1,499</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:77%"></div></div>
+          23 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('React 19 & Next.js 15 Bootcamp')">Register</a>
+      </div>
+    </div>
+
+    <!-- Event 2 -->
+    <div class="event-card reveal reveal-d1" data-cat="design">
+      <div class="event-thumb et2">
+        <div class="event-thumb-glow" style="background:var(--a5);"></div>
+        <div class="event-thumb-icon">🎨</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-design">Design</span>
+        <h3>Design Systems at Scale — Figma to Production Code</h3>
+        <div class="event-meta-row">
+          <span>📅 March 20, 2025 · 2:00 PM IST</span>
+          <span>🎙 Priya Menon · Lead Designer, Swiggy</span>
+          <span>⏱ 4-hour masterclass</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price">₹999</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:59%"></div></div>
+          41 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('Design Systems at Scale')">Register</a>
+      </div>
+    </div>
+
+    <!-- Event 3 -->
+    <div class="event-card reveal reveal-d2" data-cat="ai">
+      <div class="event-thumb et3">
+        <div class="event-thumb-glow" style="background:var(--a3);"></div>
+        <div class="event-thumb-icon">🤖</div>
+        <div class="event-live-badge"><span class="live-dot"></span> FILLING FAST</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-ai">AI & ML</span>
+        <h3>Build LLM Apps with LangChain, RAG & Vector DBs</h3>
+        <div class="event-meta-row">
+          <span>📅 March 25, 2025 · 6:00 PM IST</span>
+          <span>🎙 Dr. Kavitha Rao · AI Research Lead</span>
+          <span>⏱ 5-hour deep dive</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price">₹1,999</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:88%"></div></div>
+          12 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('Build LLM Apps with LangChain')">Register</a>
+      </div>
+    </div>
+
+    <!-- Event 4 -->
+    <div class="event-card reveal" data-cat="data">
+      <div class="event-thumb et4">
+        <div class="event-thumb-glow" style="background:var(--a4);"></div>
+        <div class="event-thumb-icon">📊</div>
+        <div class="event-free-badge">FREE</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-data">Data Science</span>
+        <h3>Python for Data Analysis: Pandas, NumPy & Plotly</h3>
+        <div class="event-meta-row">
+          <span>📅 April 2, 2025 · 11:00 AM IST</span>
+          <span>🎙 Rohan Sharma · Data Lead, Zomato</span>
+          <span>⏱ 3-hour workshop</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price free">FREE</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:11%"></div></div>
+          89 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('Python for Data Analysis')">Register</a>
+      </div>
+    </div>
+
+    <!-- Event 5 -->
+    <div class="event-card reveal reveal-d1" data-cat="devops">
+      <div class="event-thumb et5">
+        <div class="event-thumb-glow" style="background:#FFB347;"></div>
+        <div class="event-thumb-icon">🐳</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-devops">DevOps</span>
+        <h3>Docker, Kubernetes & AWS — Cloud-Native Deployment</h3>
+        <div class="event-meta-row">
+          <span>📅 April 8, 2025 · 9:00 AM IST</span>
+          <span>🎙 Sanjay Kumar · Cloud Architect, AWS</span>
+          <span>⏱ 8-hour bootcamp</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price">₹2,499</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:82%"></div></div>
+          18 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('Docker Kubernetes & AWS')">Register</a>
+      </div>
+    </div>
+
+    <!-- Event 6 -->
+    <div class="event-card reveal reveal-d2" data-cat="design">
+      <div class="event-thumb et6">
+        <div class="event-thumb-glow" style="background:var(--a2);"></div>
+        <div class="event-thumb-icon">✨</div>
+        <div class="event-free-badge">FREE</div>
+      </div>
+      <div class="event-body">
+        <span class="event-tag et-design">Design</span>
+        <h3>Motion Design for UI — After Effects & Lottie</h3>
+        <div class="event-meta-row">
+          <span>📅 April 12, 2025 · 3:00 PM IST</span>
+          <span>🎙 Anika Bose · Motion Designer, Razorpay</span>
+          <span>⏱ 3-hour workshop</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="e-price free">FREE</span>
+        <div class="e-seats">
+          <div class="seat-bar"><div class="seat-fill" style="width:45%"></div></div>
+          55 left
+        </div>
+        <a class="reg-btn" href="#register" onclick="prefillEvent('Motion Design for UI')">Register</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Online Registration</div>
+      <h2 class="section-title">Secure Your Spot Today</h2>
+    </div>
+  </div>
+
+  <div class="reg-layout">
+    <div class="reg-left reveal">
+      <h3>Everything You Need to Grow</h3>
+      <p>One registration unlocks access to live sessions, recordings, community, and personalized mentor support.</p>
+      <div class="perks-grid">
+        <div class="perk-item">
+          <div class="perk-item-icon">🎓</div>
+          <h5>Certificates</h5>
+          <p>Industry-recognized credentials for every completed course</p>
+        </div>
+        <div class="perk-item">
+          <div class="perk-item-icon">📹</div>
+          <h5>Lifetime Access</h5>
+          <p>All recordings forever — rewatch anytime at your pace</p>
+        </div>
+        <div class="perk-item">
+          <div class="perk-item-icon">👥</div>
+          <h5>Community</h5>
+          <p>Private Discord with 10K+ learners & weekly challenges</p>
+        </div>
+        <div class="perk-item">
+          <div class="perk-item-icon">🎯</div>
+          <h5>1-on-1 Mentoring</h5>
+          <p>Monthly sessions with senior engineers from top companies</p>
+        </div>
+        <div class="perk-item">
+          <div class="perk-item-icon">💼</div>
+          <h5>Job Support</h5>
+          <p>Resume reviews, mock interviews & placement assistance</p>
+        </div>
+        <div class="perk-item">
+          <div class="perk-item-icon">🔄</div>
+          <h5>Money Back</h5>
+          <p>Full refund within 7 days — no questions asked</p>
+        </div>
+      </div>
+      <div class="testimonial-mini">
+        <div class="test-quote">"NexLearn completely changed my career. Within 3 months of joining, I landed a ₹22LPA offer at a product startup. The mentorship is unmatched."</div>
+        <div class="test-author">
+          <div class="test-av">P</div>
+          <div>
+            <div class="test-name">Preethi Shankar</div>
+            <div class="test-role">Frontend Engineer · Now at Razorpay</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-step form -->
+    <div class="reg-form-wrap reveal reveal-d1" id="regFormWrap">
+      <div class="progress-line"><div class="progress-fill" id="progFill" style="width:33%"></div></div>
+      <div class="form-header">
+        <h4>Registration Form</h4>
+        <p>Complete in 3 simple steps — takes under 2 minutes</p>
+      </div>
+
+      <!-- Step indicator -->
+      <div class="step-indicator">
+        <div class="step active" id="stepI1">
+          <div class="step-num">1</div>
+          <span class="step-label">Personal Info</span>
+        </div>
+        <div class="step-line" id="stepL1"></div>
+        <div class="step" id="stepI2">
+          <div class="step-num">2</div>
+          <span class="step-label">Choose Event</span>
+        </div>
+        <div class="step-line" id="stepL2"></div>
+        <div class="step" id="stepI3">
+          <div class="step-num">3</div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="form-body">
+        <div class="form-step active" id="fStep1">
+          <div class="f-row">
+            <div class="f-group">
+              <label>First Name <span class="f-req">*</span></label>
+              <input type="text" id="r_fname" placeholder="Arjun">
+              <div class="f-error" id="e_fname">Please enter your first name</div>
+            </div>
+            <div class="f-group">
+              <label>Last Name <span class="f-req">*</span></label>
+              <input type="text" id="r_lname" placeholder="Kumar">
+            </div>
+          </div>
+          <div class="f-group">
+            <label>Email Address <span class="f-req">*</span></label>
+            <input type="email" id="r_email" placeholder="you@email.com">
+            <div class="f-error" id="e_email">Please enter a valid email</div>
+          </div>
+          <div class="f-group">
+            <label>Phone Number</label>
+            <input type="tel" id="r_phone" placeholder="+91 98765 43210">
+            <div class="f-hint">📱 We'll send event reminders here</div>
+          </div>
+          <div class="f-group">
+            <label>Current Role</label>
+            <select id="r_role">
+              <option value="">— Select your role —</option>
+              <option>Student</option>
+              <option>Fresher / Job Seeker</option>
+              <option>Working Professional</option>
+              <option>Freelancer</option>
+              <option>Entrepreneur</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="form-step" id="fStep2">
+          <div class="f-group">
+            <label>Select Event <span class="f-req">*</span></label>
+            <select id="r_event">
+              <option value="">— Choose an event —</option>
+              <option>React 19 & Next.js 15 Bootcamp</option>
+              <option>Design Systems at Scale</option>
+              <option>Build LLM Apps with LangChain</option>
+              <option>Python for Data Analysis (FREE)</option>
+              <option>Docker Kubernetes & AWS</option>
+              <option>Motion Design for UI (FREE)</option>
+            </select>
+            <div class="f-error" id="e_event">Please select an event</div>
+          </div>
+          <div class="f-group">
+            <label>Experience Level <span class="f-req">*</span></label>
+            <select id="r_level">
+              <option value="">— Your level —</option>
+              <option>Beginner (0–1 yrs)</option>
+              <option>Intermediate (1–3 yrs)</option>
+              <option>Advanced (3+ yrs)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Choose Plan</label>
+            <div class="plan-grid">
+              <div class="plan-option selected" onclick="selectPlan(this)">
+                <input type="radio" name="plan" value="basic" checked>
+                <div class="plan-icon">⚡</div>
+                <div class="plan-name">Basic</div>
+                <div class="plan-price">₹0</div>
+                <div class="plan-desc">1 Event</div>
+              </div>
+              <div class="plan-option" onclick="selectPlan(this)">
+                <div class="plan-badge">Popular</div>
+                <input type="radio" name="plan" value="pro">
+                <div class="plan-icon">🚀</div>
+                <div class="plan-name">Pro</div>
+                <div class="plan-price">₹999</div>
+                <div class="plan-desc">Unlimited Events</div>
+              </div>
+              <div class="plan-option" onclick="selectPlan(this)">
+                <input type="radio" name="plan" value="elite">
+                <div class="plan-icon">👑</div>
+                <div class="plan-name">Elite</div>
+                <div class="plan-price">₹1,999</div>
+                <div class="plan-desc">Pro + Mentoring</div>
+              </div>
+            </div>
+          </div>
+          <div class="f-group">
+            <label>Message / Questions</label>
+            <textarea id="r_msg" placeholder="What do you hope to learn? Any questions?"></textarea>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="form-step" id="fStep3">
+          <div id="summaryBox" style="background:var(--surface2);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+            <h5 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;">Registration Summary</h5>
+            <div id="summaryContent" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.87rem;"></div>
+          </div>
+          <div class="f-group">
+            <label style="display:flex;align-items:center;gap:0.5rem;color:var(--text);font-size:0.85rem;">
+              <input type="checkbox" id="r_agree" style="width:16px;height:16px;accent-color:var(--a1);">
+              I agree to the <a href="#" style="color:var(--a1);">Terms & Conditions</a> and <a href="#" style="color:var(--a1);">Privacy Policy</a>
+            </label>
+          </div>
+          <div class="f-group">
+            <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);font-size:0.82rem;">
+              <input type="checkbox" id="r_news" style="width:16px;height:16px;accent-color:var(--a1);" checked>
+              Send me event updates & learning resources via email
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav" id="formNav">
+        <button class="btn-step btn-step-back" id="btnBack" onclick="stepBack()" style="display:none">← Back</button>
+        <div style="font-size:0.78rem;color:var(--muted)" id="stepLabel">Step 1 of 3</div>
+        <button class="btn-step btn-step-next" id="btnNext" onclick="stepNext()">Next Step →</button>
+      </div>
+
+      <!-- Success -->
+      <div id="regSuccess" style="display:none;padding:3rem 2rem;text-align:center;">
+        <div style="font-size:3.5rem;margin-bottom:1rem;">🎉</div>
+        <h3 style="font-family:'Outfit';font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;">You're In!</h3>
+        <p style="color:var(--muted);font-size:0.9rem;line-height:1.65;margin-bottom:1.5rem;">Check your email for confirmation, event link, and community invite. We can't wait to see you there!</p>
+        <a href="#events" class="btn-primary" style="display:inline-flex;">Browse More Events →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Our Gallery</div>
+      <h2 class="section-title">Life Inside NexLearn</h2>
+    </div>
+  </div>
+
+  <div class="gallery-tabs reveal">
+    <button class="tab-btn active" onclick="filterGallery(this,'all')">All Moments</button>
+    <button class="tab-btn" onclick="filterGallery(this,'workshop')">Workshops</button>
+    <button class="tab-btn" onclick="filterGallery(this,'hackathon')">Hackathons</button>
+    <button class="tab-btn" onclick="filterGallery(this,'mentor')">Mentorship</button>
+    <button class="tab-btn" onclick="filterGallery(this,'community')">Community</button>
+    <button class="tab-btn" onclick="filterGallery(this,'award')">Awards</button>
+  </div>
+
+  <div class="gallery-masonry reveal" id="galleryGrid">
+    <div class="gallery-masonry-item" data-tag="workshop" onclick="openLightbox('💻','Live Coding Session','March 2025 · Full Stack Bootcamp · 248 attendees')">
+      <div class="gal-visual gv-a"><div class="gal-visual-inner" style="height:220px"><div class="gal-emoji">💻</div><div class="gal-label">Live Coding</div><div class="gal-sublabel">React Bootcamp · Feb 2025</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="hackathon" onclick="openLightbox('⚡','48hr Hackathon','Winner: Team Nexus · Prize: ₹1,00,000')">
+      <div class="gal-visual gv-b"><div class="gal-visual-inner" style="height:160px"><div class="gal-emoji">⚡</div><div class="gal-label">Hackathon</div><div class="gal-sublabel">48 Hours · Jan 2025</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="community" onclick="openLightbox('🎤','Speaker Series','Industry leaders sharing insights · Monthly event')">
+      <div class="gal-visual gv-c"><div class="gal-visual-inner" style="height:260px"><div class="gal-emoji">🎤</div><div class="gal-label">Speaker Series</div><div class="gal-sublabel">Monthly · 500+ attend</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="mentor" onclick="openLightbox('🤝','1-on-1 Mentoring','Personal growth sessions with senior engineers')">
+      <div class="gal-visual gv-d"><div class="gal-visual-inner" style="height:190px"><div class="gal-emoji">🤝</div><div class="gal-label">Mentoring</div><div class="gal-sublabel">Weekly Sessions</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="award" onclick="openLightbox('🏆','Awards Ceremony','Celebrating our top learners and graduates')">
+      <div class="gal-visual gv-e"><div class="gal-visual-inner" style="height:240px"><div class="gal-emoji">🏆</div><div class="gal-label">Awards</div><div class="gal-sublabel">Quarter Awards · Q1 2025</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="workshop" onclick="openLightbox('🎨','Design Workshop','Figma & Prototyping deep-dive with 180 participants')">
+      <div class="gal-visual gv-f"><div class="gal-visual-inner" style="height:175px"><div class="gal-emoji">🎨</div><div class="gal-label">Design Workshop</div><div class="gal-sublabel">Figma Pro · Mar 2025</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="community" onclick="openLightbox('🌐','Community Meetup','Annual offline meetup · Bengaluru · 600+ learners')">
+      <div class="gal-visual gv-g"><div class="gal-visual-inner" style="height:200px"><div class="gal-emoji">🌐</div><div class="gal-label">Meetup</div><div class="gal-sublabel">Bengaluru · 600+ attended</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+    <div class="gallery-masonry-item" data-tag="hackathon" onclick="openLightbox('🚀','AI Hackathon','Build with LLMs · 96 teams · 48 hours')">
+      <div class="gal-visual gv-h"><div class="gal-visual-inner" style="height:230px"><div class="gal-emoji">🚀</div><div class="gal-label">AI Hackathon</div><div class="gal-sublabel">96 Teams · Feb 2025</div></div></div>
+      <div class="gal-overlay"><div class="gal-overlay-btn">↗</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-close" onclick="closeLightbox()">✕</div>
+  <div class="lightbox-inner">
+    <div class="lightbox-body" id="lbBody" style="background:var(--surface2);"></div>
+    <div class="lightbox-footer">
+      <h4 id="lbTitle"></h4>
+      <p id="lbSub" style="color:var(--muted);font-size:0.85rem;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Contact Us</div>
+      <h2 class="section-title">Let's Start a Conversation</h2>
+    </div>
+  </div>
+
+  <div class="contact-layout">
+    <!-- Form -->
+    <div class="contact-form-wrap reveal">
+      <div class="contact-form-title">Send Us a Message</div>
+      <p class="contact-form-sub">Usually respond within 4–8 hours on weekdays. For urgent help, ping us on WhatsApp.</p>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Your Name <span class="f-req">*</span></label>
+          <input type="text" id="c_name" placeholder="Full Name">
+        </div>
+        <div class="f-group">
+          <label>Email <span class="f-req">*</span></label>
+          <input type="email" id="c_email" placeholder="you@email.com">
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Phone</label>
+          <input type="tel" id="c_phone" placeholder="+91 98765 43210">
+        </div>
+        <div class="f-group">
+          <label>Department</label>
+          <select id="c_dept">
+            <option value="">— Route to —</option>
+            <option>Events & Registration</option>
+            <option>Technical Support</option>
+            <option>Partnerships</option>
+            <option>Careers</option>
+            <option>General Inquiry</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-group">
+        <label>Subject <span class="f-req">*</span></label>
+        <input type="text" id="c_subject" placeholder="How can we help?">
+      </div>
+      <div class="f-group">
+        <label>Message <span class="f-req">*</span></label>
+        <textarea id="c_msg" style="min-height:130px" placeholder="Describe your query in detail..."></textarea>
+      </div>
+      <div class="f-group" style="display:flex;align-items:center;gap:0.5rem;">
+        <input type="checkbox" id="c_urgent" style="width:16px;height:16px;accent-color:var(--a1);">
+        <label style="font-size:0.82rem;color:var(--muted);margin:0;">This is urgent — please prioritize</label>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem;border-radius:12px;" onclick="submitContact()">Send Message →</button>
+    </div>
+
+    <!-- Right info -->
+    <div class="reveal reveal-d1">
+      <div class="contact-info-cards">
+        <div class="cinfo-card">
+          <div class="cinfo-icon-wrap cii1">📧</div>
+          <div class="cinfo-text">
+            <h5>Email Support</h5>
+            <p>hello@nexlearn.in<br>support@nexlearn.in</p>
+          </div>
+        </div>
+        <div class="cinfo-card">
+          <div class="cinfo-icon-wrap cii2">📞</div>
+          <div class="cinfo-text">
+            <h5>Call / WhatsApp</h5>
+            <p>+91 98765 43210<br>Mon–Sat · 9 AM to 7 PM IST</p>
+          </div>
+        </div>
+        <div class="cinfo-card">
+          <div class="cinfo-icon-wrap cii3">📍</div>
+          <div class="cinfo-text">
+            <h5>Head Office</h5>
+            <p>NexLearn HQ, 4th Floor<br>Indiranagar, Bengaluru — 560038</p>
+          </div>
+        </div>
+        <div class="cinfo-card">
+          <div class="cinfo-icon-wrap cii4">💬</div>
+          <div class="cinfo-text">
+            <h5>Discord Community</h5>
+            <p>Join 10,000+ learners<br>discord.gg/nexlearn</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <div class="faq-title">Frequently Asked Questions</div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Do I get a certificate after the workshop? <span class="faq-arrow">▾</span></div>
+          <div class="faq-a">Yes! Every paid workshop includes an industry-recognized digital certificate. Free workshops include a participation certificate. You can share them directly on LinkedIn.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Can I get a refund if I can't attend? <span class="faq-arrow">▾</span></div>
+          <div class="faq-a">Absolutely. We offer a full refund up to 24 hours before the event. For free events, there's no charge at all. Just contact our support team.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Are sessions recorded? <span class="faq-arrow">▾</span></div>
+          <div class="faq-a">All paid sessions are recorded and available within 24 hours of the event. Pro and Elite plan members get lifetime access. Basic plan gets 7-day access.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">What payment methods do you accept? <span class="faq-arrow">▾</span></div>
+          <div class="faq-a">We accept all major credit/debit cards, UPI (GPay, PhonePe, Paytm), Net Banking, and EMI options for orders above ₹999. All payments are secured by Razorpay.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a class="logo-wrap" href="#hero" style="text-decoration:none;display:inline-flex;">
+        <div class="logo-icon">N</div>
+        <span class="logo-text">Nex<em>Learn</em></span>
+      </a>
+      <p class="footer-brand-p">The most advanced online learning platform for India's next generation of builders, creators, and leaders.</p>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem;font-weight:600;letter-spacing:0.04em;">STAY IN THE LOOP</p>
+      <div class="footer-newsletter">
+        <input type="email" id="nlEmail" placeholder="your@email.com">
+        <button onclick="subscribeNewsletter()">Subscribe</button>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Platform</div>
+      <ul class="footer-links">
+        <li><a href="#events">Events</a></li>
+        <li><a href="#register">Register</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Courses</div>
+      <ul class="footer-links">
+        <li><a href="#">Web Development</a></li>
+        <li><a href="#">UI/UX Design</a></li>
+        <li><a href="#">Data Science</a></li>
+        <li><a href="#">AI & Machine Learning</a></li>
+        <li><a href="#">DevOps</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About NexLearn</a></li>
+        <li><a href="#">Blog & Resources</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Become an Instructor</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-bottom-left">© 2025 NexLearn. All rights reserved. Made with ❤️ in India.</span>
+    <div class="social-row">
+      <a class="soc-btn" href="#">𝕏</a>
+      <a class="soc-btn" href="#">in</a>
+      <a class="soc-btn" href="#">📸</a>
+      <a class="soc-btn" href="#">▶</a>
+      <a class="soc-btn" href="#">💬</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scroll to top -->
+<div class="stt" id="stt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+// ── CANVAS PARTICLE BG ──
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function Particle() {
+  this.x = Math.random() * W;
+  this.y = Math.random() * H;
+  this.r = Math.random() * 1.5 + 0.3;
+  this.vx = (Math.random() - 0.5) * 0.3;
+  this.vy = (Math.random() - 0.5) * 0.3;
+  this.a = Math.random() * 0.5 + 0.1;
+  this.c = ['#C8F53E','#4DFFDB','#A78BFA','#FF4D6D'][Math.floor(Math.random()*4)];
+}
+Particle.prototype.update = function() {
+  this.x += this.vx; this.y += this.vy;
+  if (this.x < 0) this.x = W;
+  if (this.x > W) this.x = 0;
+  if (this.y < 0) this.y = H;
+  if (this.y > H) this.y = 0;
+};
+Particle.prototype.draw = function() {
+  ctx.beginPath();
+  ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+  ctx.fillStyle = this.c;
+  ctx.globalAlpha = this.a;
+  ctx.fill();
+};
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+// Draw connections
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = '#C8F53E';
+        ctx.globalAlpha = (1 - dist/100) * 0.06;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animCanvas);
+}
+animCanvas();
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = (mx - 6) + 'px';
+  cursor.style.top = (my - 6) + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = (rx - 18) + 'px';
+  ring.style.top = (ry - 18) + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.event-card,.gallery-masonry-item,.faq-item,.cinfo-card,.plan-option').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; ring.style.transform = 'scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; ring.style.transform = 'scale(1)'; });
+});
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  document.getElementById('stt').classList.toggle('show', window.scrollY > 400);
+});
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => revObs.observe(el));
+
+// ── COUNTER ANIMATION ──
+function animateCount(el, target, suffix = '') {
+  let current = 0;
+  const step = target / 60;
+  const t = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(t); }
+    el.textContent = Math.floor(current).toLocaleString() + suffix;
+  }, 25);
+}
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.target);
+      animateCount(e.target, target);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => counterObs.observe(el));
+
+// ── TOAST ──
+function showToast(icon, title, msg, type = 'default') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast-item';
+  toast.innerHTML = `<div class="t-icon">${icon}</div><div class="t-body"><strong>${title}</strong><span>${msg}</span></div><div class="t-close">✕</div>`;
+  toast.querySelector('.t-close').onclick = () => removeToast(toast);
+  toast.onclick = () => removeToast(toast);
+  container.appendChild(toast);
+  setTimeout(() => removeToast(toast), 5000);
+}
+function removeToast(t) {
+  t.classList.add('toast-out');
+  setTimeout(() => t.remove(), 400);
+}
+
+// ── EVENT FILTER ──
+function filterEvents(btn, cat) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.closest('#events')) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  document.querySelectorAll('.event-card').forEach(card => {
+    const show = cat === 'all' || card.dataset.cat === cat;
+    card.style.opacity = show ? '1' : '0.2';
+    card.style.transform = show ? '' : 'scale(0.97)';
+    card.style.pointerEvents = show ? '' : 'none';
+  });
+}
+
+// ── PREFILL EVENT ──
+function prefillEvent(name) {
+  setTimeout(() => {
+    const sel = document.getElementById('r_event');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].text.includes(name.split(' ').slice(0,3).join(' '))) {
+        sel.selectedIndex = i;
+        break;
+      }
+    }
+  }, 300);
+}
+
+// ── MULTI-STEP FORM ──
+let currentStep = 1;
+const totalSteps = 3;
+
+function updateStepUI() {
+  for (let i = 1; i <= totalSteps; i++) {
+    document.getElementById('fStep' + i).classList.toggle('active', i === currentStep);
+    const stepEl = document.getElementById('stepI' + i);
+    stepEl.classList.remove('active', 'done');
+    if (i === currentStep) stepEl.classList.add('active');
+    else if (i < currentStep) stepEl.classList.add('done');
+    if (i < totalSteps) {
+      document.getElementById('stepL' + i).classList.toggle('done', i < currentStep);
+    }
+  }
+  document.getElementById('stepLabel').textContent = `Step ${currentStep} of ${totalSteps}`;
+  document.getElementById('btnBack').style.display = currentStep > 1 ? 'block' : 'none';
+  const nextBtn = document.getElementById('btnNext');
+  if (currentStep === totalSteps) {
+    nextBtn.textContent = 'Complete Registration ✓';
+    nextBtn.className = 'btn-step btn-step-submit';
+    nextBtn.onclick = submitReg;
+  } else {
+    nextBtn.textContent = 'Next Step →';
+    nextBtn.className = 'btn-step btn-step-next';
+    nextBtn.onclick = stepNext;
+  }
+  document.getElementById('progFill').style.width = ((currentStep / totalSteps) * 100) + '%';
+  if (currentStep === 3) buildSummary();
+}
+
+function stepNext() {
+  if (currentStep === 1) {
+    const fname = document.getElementById('r_fname').value.trim();
+    const email = document.getElementById('r_email').value.trim();
+    if (!fname) { document.getElementById('r_fname').classList.add('error'); showToast('⚠️','Incomplete','Please enter your first name.'); return; }
+    if (!email || !email.includes('@')) { document.getElementById('r_email').classList.add('error'); showToast('⚠️','Invalid Email','Please enter a valid email.'); return; }
+    document.getElementById('r_fname').classList.remove('error');
+    document.getElementById('r_email').classList.remove('error');
+  }
+  if (currentStep === 2) {
+    if (!document.getElementById('r_event').value) { showToast('⚠️','No Event Selected','Please select an event.'); return; }
+  }
+  if (currentStep < totalSteps) { currentStep++; updateStepUI(); }
+}
+
+function stepBack() {
+  if (currentStep > 1) { currentStep--; updateStepUI(); }
+}
+
+function buildSummary() {
+  const fname = document.getElementById('r_fname').value || '—';
+  const lname = document.getElementById('r_lname').value || '';
+  const email = document.getElementById('r_email').value || '—';
+  const event = document.getElementById('r_event').value || '—';
+  const plan = document.querySelector('.plan-option.selected .plan-name')?.textContent || 'Basic';
+  const price = document.querySelector('.plan-option.selected .plan-price')?.textContent || '₹0';
+  const rows = [
+    ['👤 Name', `${fname} ${lname}`],
+    ['📧 Email', email],
+    ['🎯 Event', event],
+    ['📦 Plan', `${plan} — ${price}`],
+  ];
+  document.getElementById('summaryContent').innerHTML = rows.map(([k,v]) =>
+    `<div style="display:flex;gap:1rem;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+      <span style="color:var(--muted);flex-shrink:0">${k}</span>
+      <span style="text-align:right;font-weight:600">${v}</span>
+    </div>`
+  ).join('');
+}
+
+function submitReg() {
+  if (!document.getElementById('r_agree').checked) {
+    showToast('⚠️','Agreement Required','Please accept the terms to continue.');
+    return;
+  }
+  const fname = document.getElementById('r_fname').value || 'there';
+  document.getElementById('regFormWrap').querySelector('.form-header').style.display = 'none';
+  document.getElementById('regFormWrap').querySelector('.step-indicator').style.display = 'none';
+  document.getElementById('regFormWrap').querySelector('.form-body').style.display = 'none';
+  document.getElementById('formNav').style.display = 'none';
+  document.getElementById('regFormWrap').querySelector('.progress-line').style.display = 'none';
+  document.getElementById('regSuccess').style.display = 'block';
+  showToast('🎉', `Welcome, ${fname}!`, 'Registration confirmed. Check your email!');
+}
+
+function selectPlan(el) {
+  document.querySelectorAll('.plan-option').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── GALLERY FILTER ──
+function filterGallery(btn, tag) {
+  document.querySelectorAll('#gallery .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.gallery-masonry-item').forEach(item => {
+    const show = tag === 'all' || item.dataset.tag === tag;
+    item.style.opacity = show ? '1' : '0.15';
+    item.style.transition = 'opacity 0.35s, transform 0.35s';
+  });
+}
+
+// ── LIGHTBOX ──
+function openLightbox(icon, title, sub) {
+  document.getElementById('lbBody').textContent = icon;
+  document.getElementById('lbBody').style.fontSize = '5rem';
+  document.getElementById('lbTitle').textContent = title;
+  document.getElementById('lbSub').textContent = sub;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ── FAQ ──
+function toggleFaq(el) {
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+// ── CONTACT SUBMIT ──
+function submitContact() {
+  const name = document.getElementById('c_name').value.trim();
+  const email = document.getElementById('c_email').value.trim();
+  const msg = document.getElementById('c_msg').value.trim();
+  if (!name || !email || !msg) { showToast('⚠️','Incomplete','Please fill all required fields.'); return; }
+  showToast('✉️','Message Sent!', `Thanks ${name}! We'll respond within 8 hours.`);
+  ['c_name','c_email','c_phone','c_dept','c_subject','c_msg'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ── SEARCH ──
+function handleSearch(val) {
+  if (val.length < 2) {
+    document.querySelectorAll('.event-card').forEach(c => { c.style.opacity = '1'; c.style.transform = ''; });
+    return;
+  }
+  const q = val.toLowerCase();
+  document.querySelectorAll('.event-card').forEach(card => {
+    const text = card.querySelector('h3').textContent.toLowerCase();
+    const match = text.includes(q);
+    card.style.opacity = match ? '1' : '0.2';
+    card.style.transform = match ? '' : 'scale(0.97)';
+  });
+}
+
+// ── NEWSLETTER ──
+function subscribeNewsletter() {
+  const el = document.getElementById('nlEmail');
+  if (!el.value || !el.value.includes('@')) { showToast('⚠️','Invalid Email','Enter a valid email address.'); return; }
+  showToast('📬','Subscribed!','Welcome to the NexLearn community!');
+  el.value = '';
+}
+
+// ── SMOOTH SCROLL HELPER ──
+function scrollTo(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── NAV ACTIVE LINK ──
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  document.querySelectorAll('.nav-center a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>
